@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChurnGuard | Customer Churn Prediction</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: #17243b;
+            background: #f2f6fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+        }
+
+        .navbar {
+            padding: 18px max(6vw, 24px);
+            color: #fff;
+            background: #101c34;
+        }
+
+        .brand {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 750;
+        }
+
+        .brand-subtitle {
+            margin: 4px 0 0;
+            color: #b7c5df;
+            font-size: 0.88rem;
+        }
+
+        .hero {
+            padding: 58px 24px 92px;
+            text-align: center;
+            color: #fff;
+            background: linear-gradient(125deg, #123c76, #1766bd 58%, #3589dc);
+        }
+
+        .hero h1 {
+            margin: 0 auto 12px;
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            letter-spacing: -0.035em;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #dceaff;
+            font-size: 1.08rem;
+        }
+
+        main {
+            width: min(840px, calc(100% - 32px));
+            margin: -48px auto 48px;
+        }
+
+        .analysis-card {
+            padding: clamp(22px, 5vw, 42px);
+            border: 1px solid #e6ebf2;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 18px 48px #1228491c;
+        }
+
+        .analysis-card h2 {
+            margin: 0 0 26px;
+            text-align: center;
+            font-size: 1.55rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34425a;
+            font-size: 0.92rem;
+            font-weight: 650;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 1px solid #d5deeb;
+            border-radius: 8px;
+            outline: none;
+            color: #17243b;
+            background: #fff;
+            font: inherit;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #2879d0;
+            box-shadow: 0 0 0 3px #2879d01c;
+        }
+
+        .submit-button {
+            display: block;
+            width: 100%;
+            margin-top: 26px;
+            padding: 14px 20px;
+            border: 0;
+            border-radius: 9px;
+            color: #fff;
+            background: #176bc2;
+            font: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 150ms ease, transform 150ms ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-1px);
+            background: #1058a5;
+        }
+
+        .result-card {
+            margin-top: 24px;
+            padding: 24px;
+            border: 1px solid #d5e8fb;
+            border-radius: 14px;
+            background: #edf7ff;
+        }
+
+        .result-card h2 {
+            margin: 0 0 12px;
+            font-size: 1.35rem;
+        }
+
+        .probability {
+            margin: 0 0 12px;
+            color: #34425a;
+            font-weight: 650;
+        }
+
+        .progress-track {
+            height: 12px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #d1e2f1;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: #f39a38;
+            transition: width 250ms ease;
+        }
+
+        .risk {
+            margin: 14px 0 0;
+            font-weight: 750;
+        }
+
+        .risk-low {
+            color: #18804b;
+        }
+
+        .risk-medium {
+            color: #c87512;
+        }
+
+        .risk-high {
+            color: #c63838;
+        }
+
+        .example-card {
+            margin-top: 24px;
+            padding: 24px 28px;
+            border-radius: 14px;
+            color: #fff;
+            background: #101c34;
+        }
+
+        .example-card h2 {
+            margin: 0 0 9px;
+            font-size: 1.1rem;
+        }
+
+        .example-card p {
+            margin: 0;
+            color: #c5d1e5;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 46px 20px 76px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .analysis-card {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <p class="brand">🎬 ChurnGuard</p>
+        <p class="brand-subtitle">AI-Powered Customer Retention System</p>
+    </header>
+
+    <section class="hero">
+        <h1>Predict Churn Before Customers Leave</h1>
+        <p>AI-powered churn prediction for streaming platforms.</p>
+    </section>
+
+    <main>
+        <section class="analysis-card">
+            <h2>🎬 Streaming Customer Analysis</h2>
+            <form action="{{ url_for('predict') }}" method="post">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="tenure">Tenure (Months)</label>
+                        <input id="tenure" name="tenure" type="number" min="0" required
+                               value="{{ form_values.get('tenure', '') if form_values else '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="StreamingTV">Streaming TV</label>
+                        <select id="StreamingTV" name="StreamingTV" required>
+                            {% for option in ['No', 'Yes', 'No internet service'] %}
+                            <option value="{{ option }}" {% if form_values and form_values.get('StreamingTV') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="StreamingMovies">Streaming Movies</label>
+                        <select id="StreamingMovies" name="StreamingMovies" required>
+                            {% for option in ['No', 'Yes', 'No internet service'] %}
+                            <option value="{{ option }}" {% if form_values and form_values.get('StreamingMovies') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="Contract">Contract Type</label>
+                        <select id="Contract" name="Contract" required>
+                            {% for option in ['Month-to-month', 'One year', 'Two year'] %}
+                            <option value="{{ option }}" {% if form_values and form_values.get('Contract') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="MonthlyCharges">Monthly Charges (₹)</label>
+                        <input id="MonthlyCharges" name="MonthlyCharges" type="number" min="0" step="0.01" required
+                               value="{{ form_values.get('MonthlyCharges', '') if form_values else '' }}">
+                    </div>
+                    <div class="field">
+                        <label for="PaperlessBilling">Paperless Billing</label>
+                        <select id="PaperlessBilling" name="PaperlessBilling" required>
+                            {% for option in ['No', 'Yes'] %}
+                            <option value="{{ option }}" {% if form_values and form_values.get('PaperlessBilling') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="PaymentMethod">Payment Method</label>
+                        <select id="PaymentMethod" name="PaymentMethod" required>
+                            {% for option in ['Bank transfer (automatic)', 'Credit card (automatic)', 'Electronic check', 'Mailed check'] %}
+                            <option value="{{ option }}" {% if form_values and form_values.get('PaymentMethod') == option %}selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button class="submit-button" type="submit">🔮 Predict Churn</button>
+            </form>
+
+            {% if result is defined %}
+            {% set risk_class = 'risk-low' if risk_level == 'Low Risk' else ('risk-medium' if risk_level == 'Medium Risk' else 'risk-high') %}
+            <section class="result-card" aria-live="polite">
+                <h2>{{ result }}</h2>
+                <p class="probability">Churn Probability: {{ probability }}%</p>
+                <div class="progress-track" role="progressbar" aria-label="Churn probability"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ probability }}">
+                    <div class="progress-fill" style="width: {{ probability }}%"></div>
+                </div>
+                <p class="risk {{ risk_class }}">Risk Level: {{ risk_level }}</p>
+            </section>
+            {% endif %}
+        </section>
+
+        <aside class="example-card">
+            <h2>💡 Real-World Streaming Example</h2>
+            <p>A customer with short tenure, high monthly charges, and a month-to-month contract may be more likely to churn. Use the prediction to identify customers who could benefit from timely support or a retention offer.</p>
+        </aside>
+    </main>
+</body>
+</html>
